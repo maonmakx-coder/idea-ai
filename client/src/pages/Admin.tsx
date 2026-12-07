@@ -18,7 +18,7 @@ interface PayRow { id: string; email: string | null; status: 'pending' | 'paid' 
 const tone = (s: string) => (['active', 'trialing', 'paid'].includes(s) ? 'success' : ['past_due', 'pending', 'incomplete', 'unpaid'].includes(s) ? 'warn' : ['failed'].includes(s) ? 'danger' : 'default') as 'success' | 'warn' | 'danger' | 'default';
 
 export default function Admin() {
-  const { tr, fmtDate, lang } = useI18n();
+  const { tr, fmtDate } = useI18n();
   const toast = useToast();
   const [tab, setTab] = useState<'overview' | 'users' | 'subs' | 'payments'>('overview');
   const [stats, setStats] = useState<Stats | null>(null);
@@ -27,7 +27,7 @@ export default function Admin() {
   const [subs, setSubs] = useState<SubRow[]>([]);
   const [pays, setPays] = useState<PayRow[]>([]);
   const [payFilter, setPayFilter] = useState('');
-  const money = (minor: number, cur = 'usd') => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: cur.toUpperCase() }).format(minor / 100);
+  const money = (minor: number, cur = 'usd') => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur.toUpperCase() }).format(minor / 100);
 
   const loadUsers = () => api<{ users: UserRow[] }>(`/admin/users?q=${encodeURIComponent(q)}`).then((r) => setUsers(r.users));
   const loadSubs = () => api<{ subscriptions: SubRow[] }>('/admin/subscriptions').then((r) => setSubs(r.subscriptions));

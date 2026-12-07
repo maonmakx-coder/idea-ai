@@ -12,7 +12,7 @@ export default function Landing() {
   if (user) return <Navigate to="/dashboard" replace />;
   const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const tools = [
-    { icon: <Globe />, t: tr('AI Website Builder', 'منشئ المواقع بالذكاء الاصطناعي'), d: tr('Full websites, landing pages and stores with live preview, visual editing, ZIP, GitHub and publishing.', 'مواقع كاملة وصفحات هبوط ومتاجر مع معاينة مباشرة وتحرير مرئي وتنزيل ZIP وGitHub ونشر.') },
+    { icon: <Globe />, t: tr('AI Website Builder', 'منشئ المواقع بالذكاء الاصطناعي'), d: tr('Full websites, landing pages and stores with live preview, visual editing, ZIP, GitHub and publishing.', 'مواقع كاملة وصفحات هبوط ومتاجر مع معاينة مباشرة وتحرير مرئي وتنزيل ZIP، والتصدير إلى GitHub، والنشر.') },
     { icon: <Palette />, t: tr('Graphic Design Studio', 'استوديو التصميم'), d: tr('Images, logos, brand identity, ads, posts, banners, cards and photo editing.', 'صور وشعارات وهوية بصرية وإعلانات ومنشورات وبنرات وبطاقات وتحرير صور.') },
     { icon: <Video />, t: tr('Video Studio', 'استوديو الفيديو'), d: tr('Trim, merge, resize, subtitles in Arabic & English, voice-over, music and shorts.', 'قص ودمج وتغيير المقاس وترجمة عربية وإنجليزية وتعليق صوتي وموسيقى ومقاطع قصيرة.') },
     { icon: <FileSpreadsheet />, t: tr('Office AI', 'مساعد الأوفيس'), d: tr('Word, Excel, PowerPoint, reports, CVs, summaries, data analysis and conversion.', 'وورد وإكسل وباوربوينت وتقارير وسير ذاتية وتلخيص وتحليل بيانات وتحويل ملفات.') },

@@ -11,7 +11,7 @@ interface Payment { id: string; status: 'pending' | 'paid' | 'failed' | 'refunde
 interface Sub { id: string; status: string; plan: string; current_period_end: number | null; cancel_at_period_end: number }
 
 export default function Billing() {
-  const { tr, fmtDate, lang } = useI18n();
+  const { tr, fmtDate } = useI18n();
   const toast = useToast();
   const { refresh } = useUsage();
   const [params, setParams] = useSearchParams();
@@ -47,7 +47,7 @@ export default function Billing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const money = (minor: number, cur: string) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: cur.toUpperCase() }).format(minor / 100);
+  const money = (minor: number, cur: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur.toUpperCase() }).format(minor / 100);
   const statusTone = { paid: 'success', pending: 'warn', failed: 'danger', refunded: 'default' } as const;
   const statusLabel = (s: Payment['status']) => ({ paid: tr('Paid', 'مدفوع'), pending: tr('Pending', 'معلق'), failed: tr('Failed', 'فشل'), refunded: tr('Refunded', 'مسترد') })[s];
   const sub = data?.subscription;

@@ -26,10 +26,10 @@ export default function Pricing() {
     if (params.get('checkout') === 'cancelled') toast('info', tr('Checkout cancelled — you were not charged.', 'تم إلغاء الدفع — لم يتم خصم أي مبلغ.'));
   }, [params, toast, tr]);
 
-  const fmt = (usd: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: 'USD' }).format(usd);
+  const fmt = (usd: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(usd);
   const approx = useMemo(() => (usd: number) => {
     if (cur === 'USD' || !rates?.[cur]) return null;
-    return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(usd * rates[cur]);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(usd * rates[cur]);
   }, [cur, rates, lang]);
 
   const subscribe = async (plan: 'monthly' | 'yearly') => {
@@ -47,7 +47,7 @@ export default function Pricing() {
     tr('AI Website Builder', 'منشئ المواقع بالذكاء الاصطناعي'), tr('AI Graphic Design', 'التصميم الجرافيكي'), tr('AI Video Editing', 'تحرير الفيديو'),
     tr('Microsoft Office AI', 'مساعد الأوفيس'), tr('Windows App Development', 'تطوير تطبيقات ويندوز'), tr('HTML, CSS, JavaScript & Programming AI', 'البرمجة بالذكاء الاصطناعي'),
   ];
-  const perks = [tr('Premium AI usage limits', 'حدود استخدام بريميوم'), tr('Publish websites to a live URL', 'نشر المواقع برابط مباشر'), tr('1080p, 1440p & 4K video export', 'تصدير فيديو 1080p و1440p و4K'), tr('Server .exe builds (when enabled)', 'بناء exe على الخادم (عند التفعيل)')];
+  const perks = [tr('Premium AI usage limits', 'حدود استخدام بريميوم'), tr('Publish websites to a live URL', 'نشر المواقع برابط مباشر'), tr('1080p, 1440p & 4K video export', 'تصدير فيديو بدقة 1080p، 1440p، 4K'), tr('Server .exe builds (when enabled)', 'بناء exe على الخادم (عند التفعيل)')];
 
   return (
     <div className="page">
