@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth';
+import { PAGE_LOADERS as P } from './lib/routes';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
 import Landing from './pages/Landing';
@@ -8,18 +9,21 @@ import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import NotFound from './pages/NotFound';
 
-const Chat = lazy(() => import('./pages/Chat'));
-const WebsiteBuilder = lazy(() => import('./pages/WebsiteBuilder'));
-const DesignStudio = lazy(() => import('./pages/DesignStudio'));
-const VideoStudio = lazy(() => import('./pages/VideoStudio'));
-const Office = lazy(() => import('./pages/Office'));
-const WindowsDev = lazy(() => import('./pages/WindowsDev'));
-const CodeWorkspace = lazy(() => import('./pages/CodeWorkspace'));
-const Projects = lazy(() => import('./pages/Projects'));
-const Pricing = lazy(() => import('./pages/Pricing'));
-const Billing = lazy(() => import('./pages/Billing'));
-const Settings = lazy(() => import('./pages/Settings'));
-const Admin = lazy(() => import('./pages/Admin'));
+const Chat = lazy(P.chat);
+const Gallery = lazy(P.gallery);
+const ImageStudio = lazy(P.image);
+const WebsiteBuilder = lazy(P.website);
+const DesignStudio = lazy(P.design);
+const VideoStudio = lazy(P.video);
+const VideoGenerator = lazy(P.videoAi);
+const Office = lazy(P.office);
+const WindowsDev = lazy(P.windows);
+const CodeWorkspace = lazy(P.code);
+const Projects = lazy(P.projects);
+const Pricing = lazy(P.pricing);
+const Billing = lazy(P.billing);
+const Settings = lazy(P.settings);
+const Admin = lazy(P.admin);
 
 const Loading = () => <div className="center-screen"><Spinner size={32} /></div>;
 
@@ -42,9 +46,12 @@ export default function App() {
         <Route element={<Protected><Layout /></Protected>}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/image" element={<ImageStudio />} />
           <Route path="/website" element={<WebsiteBuilder />} />
           <Route path="/design" element={<DesignStudio />} />
           <Route path="/video" element={<VideoStudio />} />
+          <Route path="/video-generator" element={<VideoGenerator />} />
           <Route path="/office" element={<Office />} />
           <Route path="/windows" element={<WindowsDev />} />
           <Route path="/code" element={<CodeWorkspace />} />

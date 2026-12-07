@@ -1,0 +1,107 @@
+/* ============ motion system ============ */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise-lg { from { opacity: 0; transform: translateY(34px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94) translateY(8px); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.96) translateY(6px); } }
+@keyframes slide-in-start { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes slide-in-end { from { opacity: 0; transform: translateX(24px); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes bounce-dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.45; } 40% { transform: translateY(-6px); opacity: 1; } }
+@keyframes pulse-ring { 0% { transform: scale(0.7); opacity: 0.7; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(1.06); filter: brightness(1.15); } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes float-r { 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes gradient-pan { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes stripes { to { background-position: 28px 0; } }
+@keyframes indeterminate { 0% { transform: translateX(-100%) scaleX(0.4); } 50% { transform: translateX(10%) scaleX(0.6); } 100% { transform: translateX(110%) scaleX(0.3); } }
+@keyframes aurora-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(8vw, 6vh, 0) scale(1.15); } 66% { transform: translate3d(-6vw, 10vh, 0) scale(0.92); } 100% { transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes aurora-b { 0% { transform: translate3d(0, 0, 0) scale(1.05); } 50% { transform: translate3d(-10vw, -8vh, 0) scale(0.9); } 100% { transform: translate3d(0, 0, 0) scale(1.05); } }
+@keyframes aurora-c { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(6vw, -6vh, 0) rotate(25deg); } 100% { transform: translate3d(0, 0, 0) rotate(0deg); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes confetti {
+  0% { transform: translate(-50%, -50%) rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)); opacity: 0; }
+}
+@keyframes check-pop { 0% { transform: scale(0); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes toast-in-ltr { from { opacity: 0; transform: translateX(40px) scale(0.96); } }
+@keyframes toast-in-rtl { from { opacity: 0; transform: translateX(-40px) scale(0.96); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px) scale(0.94); } }
+@keyframes route-in { from { opacity: 0; transform: translateY(12px) scale(0.995); } }
+@keyframes topbar-load { 0% { transform: scaleX(0); } 60% { transform: scaleX(0.7); } 100% { transform: scaleX(0.92); } }
+
+.spin { animation: spin 0.9s linear infinite; }
+.shake { animation: shake 0.5s var(--ease-in-out); }
+.float { animation: float 6s var(--ease-in-out) infinite; }
+.breathe { animation: breathe 3.2s var(--ease-in-out) infinite; }
+.fade-in { animation: fade var(--dur-3) var(--ease-out) backwards; }
+.rise-in { animation: rise var(--dur-4) var(--ease-out) backwards; }
+.pop-in { animation: pop var(--dur-3) var(--ease-spring) backwards; }
+
+/* staggered entrance for direct children */
+.stagger > * { animation: rise var(--dur-4) var(--ease-out) backwards; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(7) { animation-delay: 360ms; }
+.stagger > *:nth-child(8) { animation-delay: 420ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 480ms; }
+
+/* route transition: only on enter, and only with fill-mode backwards so no transform lingers (fixed children stay viewport-relative) */
+.route-view { flex: 1; min-width: 0; display: flex; flex-direction: column; animation: route-in 0.42s var(--ease-out) backwards; }
+
+/* scroll reveal (only hides content when the observer is available, see lib/fx.ts) */
+.js-reveal .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease-out) var(--d, 0ms), transform 0.9s var(--ease-out) var(--d, 0ms); }
+.js-reveal .reveal.reveal-left { transform: translateX(-36px); }
+.js-reveal .reveal.reveal-right { transform: translateX(36px); }
+.js-reveal .reveal.reveal-zoom { transform: scale(0.94); }
+.js-reveal .reveal.in { opacity: 1; transform: none; }
+
+/* pointer-driven micro-interactions (see installInteractions in lib/fx.ts) */
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 70%);
+  transform: scale(0); opacity: 1; animation: ripple 0.65s var(--ease-out) forwards;
+}
+[data-theme='light'] .btn-ghost .ripple, [data-theme='light'] .btn-secondary .ripple, [data-theme='light'] .tab .ripple, [data-theme='light'] .nav-item .ripple, [data-theme='light'] .chip .ripple {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 70%);
+}
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tool, var(--brand)) 22%, transparent), transparent 45%);
+  transition: opacity var(--dur-3);
+}
+.spot:hover::before { opacity: 1; }
+.tilt { transform-style: preserve-3d; transition: transform 0.5s var(--ease-out); will-change: transform; }
+
+.confetti-piece {
+  position: fixed; z-index: 400; pointer-events: none; width: 9px; height: 13px; border-radius: 2px;
+  left: var(--x); top: var(--y); background: var(--c); animation: confetti 1.25s var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js-reveal .reveal { opacity: 1; transform: none; }
+  /* loading indicators are essential feedback: keep them moving, just calmer */
+  .spin { animation: spin 1.6s linear infinite !important; }
+  .progress-indeterminate .progress-fill { animation: indeterminate 2.4s var(--ease-in-out) infinite !important; }
+}

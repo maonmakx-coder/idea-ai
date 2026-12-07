@@ -122,6 +122,76 @@ export async function apiStream(
   }
 }
 
+const SSE_STATUS: Record<string, number> = { QUOTA_EXCEEDED: 429, TOO_MANY_PENDING: 429, NOT_CONFIGURED: 503, CONTENT_BLOCKED: 422, CANCELLED: 499, PREMIUM_REQUIRED: 402 };
+
+/**
+ * POST that streams named Server-Sent Events (image generation, chat actions, video jobs...).
+ * Errors before the stream opens arrive as normal JSON errors; errors inside the stream arrive as an
+ * `error` event. Both are raised as ApiError and broadcast to the global notice handler.
+ */
+export async function apiEvents(
+  path: string,
+  body: unknown,
+  onEvent: (event: string, data: any) => void,
+  opts: { signal?: AbortSignal; silent?: boolean } = {},
+): Promise<void> {
+  const notify = (err: ApiError) => {
+    if (!opts.silent) listeners.forEach((l) => l(err));
+  };
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify(body),
+      signal: opts.signal,
+      credentials: 'same-origin',
+    });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    const err = new ApiError(0, 'NETWORK', 'Network error — check your connection');
+    notify(err);
+    throw err;
+  }
+  try {
+    if (!res.ok) {
+      const err = await toError(res);
+      notify(err);
+      throw err;
+    }
+    if (!(res.headers.get('content-type') ?? '').includes('text/event-stream')) {
+      onEvent('done', await res.json());
+      return;
+    }
+    const reader = res.body!.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        const ev = /^event: (.*)$/m.exec(chunk)?.[1];
+        const data = /^data: (.*)$/m.exec(chunk)?.[1];
+        if (!ev || !data) continue;
+        const parsed = JSON.parse(data);
+        if (ev === 'error') {
+          const { code = 'INTERNAL', message = 'Something went wrong', ...rest } = parsed as { code?: string; message?: string };
+          const err = new ApiError(SSE_STATUS[code] ?? 500, code, message, rest);
+          notify(err);
+          throw err;
+        }
+        onEvent(ev, parsed);
+      }
+    }
+  } finally {
+    emitUsageChanged();
+  }
+}
+
 export async function uploadFiles(files: File[] | FileList): Promise<UploadedFile[]> {
   const fd = new FormData();
   Array.from(files).forEach((f) => fd.append('files', f));
@@ -142,6 +212,8 @@ export interface UploadedFile {
 export interface Project<T = any> {
   id: string;
   type: string;
+  /** For video projects: 'ai-video' (AI Video Generator) or null (video editor). */
+  subtype?: string | null;
   title: string;
   thumbnail: string | null;
   publishedSlug: string | null;

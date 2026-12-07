@@ -61,15 +61,33 @@ export const config = {
   },
   openai: {
     enabled: Boolean(process.env.OPENAI_API_KEY),
-    imageModel: process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-1',
+    // gpt-image-1 was shut down on 2026-10-23; default to a current GPT Image model.
+    imageModel: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.5-flare',
     transcribeModel: process.env.OPENAI_TRANSCRIBE_MODEL ?? 'whisper-1',
-    ttsModel: process.env.OPENAI_TTS_MODEL ?? 'gpt-4o-mini-tts',
+    // The Speech API TTS models shut down on 2027-01-06; after that date the Realtime voice model is the default.
+    ttsModel: process.env.OPENAI_TTS_MODEL || (Date.now() >= Date.UTC(2027, 0, 6) ? 'gpt-realtime-2.1-mini' : 'gpt-4o-mini-tts'),
+    realtimeTtsModel: process.env.OPENAI_REALTIME_TTS_MODEL || 'gpt-realtime-2.1-mini',
+    /** Optional explicit Realtime WebSocket URL (otherwise derived from the API base URL). */
+    realtimeUrl: process.env.OPENAI_REALTIME_URL ?? '',
   },
   removeBg: { apiKey: process.env.REMOVEBG_API_KEY ?? '' },
   replicate: {
     token: process.env.REPLICATE_API_TOKEN ?? '',
     videoModel: process.env.REPLICATE_VIDEO_MODEL ?? '',
     videoBgModel: process.env.REPLICATE_VIDEO_BG_MODEL ?? '',
+    apiBase: (process.env.REPLICATE_API_BASE || 'https://api.replicate.com').replace(/\/$/, ''),
+    pollMs: int(process.env.REPLICATE_POLL_MS, 3000),
+  },
+  /** AI video generator (scene pipeline). */
+  video: {
+    maxSeconds: Math.min(1800, Math.max(10, int(process.env.VIDEO_MAX_SECONDS, 600))),
+    maxScenes: Math.min(200, Math.max(1, int(process.env.VIDEO_MAX_SCENES, 120))),
+    parallelJobs: Math.max(1, int(process.env.VIDEO_PARALLEL_JOBS, 1)),
+    imageConcurrency: Math.max(1, int(process.env.VIDEO_IMAGE_CONCURRENCY, 3)),
+    clipConcurrency: Math.max(1, int(process.env.VIDEO_CLIP_CONCURRENCY, 2)),
+    voiceConcurrency: Math.max(1, int(process.env.VIDEO_VOICE_CONCURRENCY, 4)),
+    /** 'clips' (generative video model) or 'motion' (AI images + camera motion) when the request does not say. */
+    defaultEngine: process.env.VIDEO_DEFAULT_ENGINE ?? '',
   },
   firebase: {
     projectId: process.env.FIREBASE_PROJECT_ID ?? '',

@@ -17,8 +17,11 @@ import { chatRouter } from './routes/chat.js';
 import { websiteRouter } from './routes/website.js';
 import { sitesRouter } from './routes/sites.js';
 import { githubRouter } from './routes/github.js';
+import { imagesRouter } from './routes/images.js';
+import { galleryRouter } from './routes/gallery.js';
 import { designRouter } from './routes/design.js';
 import { videoRouter } from './routes/video.js';
+import { videogenRouter } from './routes/videogen.js';
 import { officeRouter } from './routes/office.js';
 import { windowsRouter } from './routes/windows.js';
 import { codeRouter } from './routes/code.js';
@@ -89,7 +92,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
   app.get('/api/status', (_req, res) => {
     res.json({
-      ai: { text: config.anthropic.enabled, images: config.openai.enabled, audio: config.openai.enabled, removeBg: Boolean(config.removeBg.apiKey), video: Boolean(config.replicate.token && config.replicate.videoModel) },
+      ai: { text: config.anthropic.enabled, images: config.openai.enabled, audio: config.openai.enabled, removeBg: Boolean(config.removeBg.apiKey), video: Boolean(config.replicate.token && config.replicate.videoModel), videoMotion: Boolean(config.openai.enabled && config.tools.ffmpeg), videoMaxSeconds: config.video.maxSeconds, imageModel: config.openai.enabled ? config.openai.imageModel : null },
       tools: { ffmpeg: config.tools.ffmpeg, dotnet: config.tools.dotnet, serverBuilds: config.tools.serverBuilds },
       auth: { google: config.firebase.enabled },
       payments: { enabled: config.stripe.enabled, testMode: config.stripe.testMode, webhook: Boolean(config.stripe.webhookSecret) },
@@ -106,7 +109,10 @@ export function createApp() {
   app.use('/api/website', requireAuth, websiteRouter);
   app.use('/api/github', requireAuth, githubRouter);
   app.use('/api/design', requireAuth, designRouter);
+  app.use('/api/images', requireAuth, imagesRouter);
+  app.use('/api/gallery', requireAuth, galleryRouter);
   app.use('/api/video', requireAuth, videoRouter);
+  app.use('/api/videogen', requireAuth, videogenRouter);
   app.use('/api/office', requireAuth, officeRouter);
   app.use('/api/windows', requireAuth, windowsRouter);
   app.use('/api/code', requireAuth, codeRouter);

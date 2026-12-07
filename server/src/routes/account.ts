@@ -43,7 +43,10 @@ accountRouter.post('/notifications/read', (req, res) => {
 accountRouter.get('/dashboard', (req, res) => {
   const uid = req.user!.id;
   const projects = db
-    .prepare('SELECT id, type, title, thumbnail, updated_at FROM projects WHERE user_id = ? ORDER BY updated_at DESC LIMIT 8')
+    .prepare(
+      `SELECT id, type, title, thumbnail, updated_at, CASE WHEN type = 'video' THEN json_extract(data, '$.kind') END AS subtype
+       FROM projects WHERE user_id = ? ORDER BY updated_at DESC LIMIT 8`,
+    )
     .all(uid);
   const counts = db.prepare('SELECT type, COUNT(*) AS n FROM projects WHERE user_id = ? GROUP BY type').all(uid);
   const chats = db

@@ -1,6 +1,8 @@
 import OpenAI, { toFile } from 'openai';
 import { config } from '../config.js';
 import { HttpError, NotConfiguredError } from '../errors.js';
+import { editImages, generateImages } from './images.js';
+import { synthesizeSpeech } from './tts.js';
 
 let openai: OpenAI | null = null;
 function oa(feature: string) {
@@ -21,39 +23,15 @@ function wrap(err: unknown): never {
 
 export type ImageSize = '1024x1024' | '1536x1024' | '1024x1536';
 
+/** Single-image helpers kept for the design routes; both use the shared GPT Image engine (current model). */
 export async function generateImage(prompt: string, size: ImageSize, signal?: AbortSignal): Promise<Buffer> {
-  try {
-    const res = await oa('Image generation').images.generate(
-      { model: config.openai.imageModel, prompt, size, n: 1 },
-      { signal },
-    );
-    const b64 = res.data?.[0]?.b64_json;
-    if (!b64) throw new HttpError(502, 'MEDIA_AI_EMPTY', 'The image provider returned no image');
-    return Buffer.from(b64, 'base64');
-  } catch (e) {
-    wrap(e);
-  }
+  const [img] = await generateImages({ prompt, n: 1, aspect: size, quality: 'high', signal });
+  return img.buf;
 }
 
-export async function editImage(
-  image: Buffer,
-  mime: string,
-  prompt: string,
-  size: ImageSize,
-  signal?: AbortSignal,
-): Promise<Buffer> {
-  try {
-    const file = await toFile(image, `input.${mime.split('/')[1] ?? 'png'}`, { type: mime });
-    const res = await oa('AI photo editing').images.edit(
-      { model: config.openai.imageModel, image: file, prompt, size },
-      { signal },
-    );
-    const b64 = res.data?.[0]?.b64_json;
-    if (!b64) throw new HttpError(502, 'MEDIA_AI_EMPTY', 'The image provider returned no image');
-    return Buffer.from(b64, 'base64');
-  } catch (e) {
-    wrap(e);
-  }
+export async function editImage(image: Buffer, mime: string, prompt: string, size: ImageSize, signal?: AbortSignal): Promise<Buffer> {
+  const [img] = await editImages({ images: [{ buf: image, mime }], prompt, n: 1, aspect: size, quality: 'high', signal });
+  return img.buf;
 }
 
 export async function transcribe(
@@ -74,18 +52,11 @@ export async function transcribe(
   }
 }
 
-export const VOICES = ['alloy', 'ash', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer'] as const;
+export { VOICES } from './tts.js';
 
-export async function textToSpeech(text: string, voice: string, signal?: AbortSignal): Promise<Buffer> {
-  try {
-    const res = await oa('AI voice-over').audio.speech.create(
-      { model: config.openai.ttsModel, voice: voice as (typeof VOICES)[number], input: text, response_format: 'mp3' },
-      { signal },
-    );
-    return Buffer.from(await res.arrayBuffer());
-  } catch (e) {
-    wrap(e);
-  }
+/** Voice-over for the editor: returns the audio and its real format (MP3 from the Speech API, WAV from the Realtime API). */
+export async function textToSpeech(text: string, voice: string, signal?: AbortSignal, lang?: 'ar' | 'en') {
+  return synthesizeSpeech(text, voice, { signal, lang });
 }
 
 export async function removeBackground(image: Buffer, mime: string, signal?: AbortSignal): Promise<Buffer> {
@@ -107,32 +78,4 @@ export async function removeBackground(image: Buffer, mime: string, signal?: Abo
   return Buffer.from(await res.arrayBuffer());
 }
 
-/** Runs a Replicate model and waits for completion. Returns the output URL(s). */
-export async function runReplicate(model: string, input: Record<string, unknown>, signal?: AbortSignal) {
-  if (!config.replicate.token || !model) {
-    throw new NotConfiguredError(
-      'AI video generation',
-      'set REPLICATE_API_TOKEN and the model env var (REPLICATE_VIDEO_MODEL / REPLICATE_VIDEO_BG_MODEL)',
-    );
-  }
-  const headers = { Authorization: `Bearer ${config.replicate.token}`, 'Content-Type': 'application/json' };
-  const start = await fetch(`https://api.replicate.com/v1/models/${model}/predictions`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ input }),
-    signal,
-  });
-  if (!start.ok) throw new HttpError(502, 'REPLICATE_ERROR', `Replicate error ${start.status}: ${(await start.text()).slice(0, 200)}`);
-  let pred = (await start.json()) as { id: string; status: string; output?: unknown; error?: string; urls: { get: string } };
-  const deadline = Date.now() + 10 * 60_000;
-  while (!['succeeded', 'failed', 'canceled'].includes(pred.status)) {
-    if (Date.now() > deadline) throw new HttpError(504, 'REPLICATE_TIMEOUT', 'Video generation timed out');
-    await new Promise((r) => setTimeout(r, 3000));
-    if (signal?.aborted) throw new Error('aborted');
-    const r = await fetch(pred.urls.get, { headers, signal });
-    pred = (await r.json()) as typeof pred;
-  }
-  if (pred.status !== 'succeeded') throw new HttpError(502, 'REPLICATE_FAILED', pred.error ?? 'Generation failed');
-  const out = Array.isArray(pred.output) ? pred.output : [pred.output];
-  return out.filter((x): x is string => typeof x === 'string');
-}
+export { runReplicate } from './replicate.js';

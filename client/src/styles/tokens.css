@@ -1,0 +1,95 @@
+/* ============ IDEA AI — design tokens ============
+   Dark is the signature theme; light mirrors every token. Motion tokens are shared. */
+:root,
+[data-theme='dark'] {
+  --bg: #050816;
+  --bg-2: #0a0f2c;
+  --bg-3: #0d1336;
+  --surface: #0f1538;
+  --surface-2: #161d4b;
+  --surface-3: #1f2862;
+  --glass: rgba(17, 23, 64, 0.58);
+  --glass-strong: rgba(14, 19, 54, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.085);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --border: rgba(148, 163, 255, 0.13);
+  --border-strong: rgba(148, 163, 255, 0.27);
+  --text: #eef0ff;
+  --text-2: #c8cdf3;
+  --muted: #949dcf;
+  --brand: #8b5cf6;
+  --brand-2: #6366f1;
+  --brand-3: #22d3ee;
+  --pink: #ec4899;
+  --amber: #f59e0b;
+  --grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #22d3ee 100%);
+  --grad-vivid: linear-gradient(120deg, #c084fc 0%, #8b5cf6 28%, #6366f1 55%, #22d3ee 100%);
+  --grad-text: linear-gradient(100deg, #d8b4fe 0%, #a78bfa 28%, #818cf8 55%, #67e8f9 100%);
+  --grad-soft: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(34, 211, 238, 0.08));
+  --grad-gold: linear-gradient(135deg, #fde68a, #fbbf24 45%, #f59e0b);
+  --success: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --gold: #fbbf24;
+  --shadow-sm: 0 2px 10px rgba(2, 6, 30, 0.35);
+  --shadow: 0 18px 50px -14px rgba(2, 6, 30, 0.72);
+  --shadow-lg: 0 34px 90px -24px rgba(2, 6, 30, 0.9);
+  --glow: 0 0 0 1px rgba(139, 92, 246, 0.38), 0 14px 44px -10px rgba(139, 92, 246, 0.6);
+  --glow-soft: 0 10px 36px -12px rgba(139, 92, 246, 0.55);
+  --ring: 0 0 0 3px rgba(139, 92, 246, 0.32);
+  --radius: 18px;
+  --radius-s: 11px;
+  --radius-l: 26px;
+  --topbar: 62px;
+  --sidebar: 268px;
+  --sidebar-mini: 76px;
+  --checker: #1a2152;
+  --aurora-1: rgba(139, 92, 246, 0.34);
+  --aurora-2: rgba(34, 211, 238, 0.2);
+  --aurora-3: rgba(236, 72, 153, 0.16);
+  --aurora-4: rgba(99, 102, 241, 0.26);
+  --grid-line: rgba(148, 163, 255, 0.06);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f5f6fd;
+  --bg-2: #eef0fb;
+  --bg-3: #e6e9f8;
+  --surface: #ffffff;
+  --surface-2: #f3f4fe;
+  --surface-3: #e7e9fc;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(76, 70, 180, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --border: rgba(49, 46, 129, 0.11);
+  --border-strong: rgba(49, 46, 129, 0.22);
+  --text: #10133a;
+  --text-2: #2e3364;
+  --muted: #5b6292;
+  --grad-text: linear-gradient(100deg, #7c3aed 0%, #6366f1 45%, #0891b2 100%);
+  --shadow-sm: 0 2px 10px rgba(49, 46, 129, 0.08);
+  --shadow: 0 18px 48px -18px rgba(49, 46, 129, 0.26);
+  --shadow-lg: 0 34px 90px -28px rgba(49, 46, 129, 0.38);
+  --glow: 0 0 0 1px rgba(124, 58, 237, 0.24), 0 14px 40px -12px rgba(124, 58, 237, 0.38);
+  --glow-soft: 0 10px 30px -12px rgba(124, 58, 237, 0.35);
+  --checker: #e8e9f7;
+  --aurora-1: rgba(139, 92, 246, 0.2);
+  --aurora-2: rgba(34, 211, 238, 0.16);
+  --aurora-3: rgba(236, 72, 153, 0.1);
+  --aurora-4: rgba(99, 102, 241, 0.14);
+  --grid-line: rgba(49, 46, 129, 0.05);
+  color-scheme: light;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 380ms;
+  --dur-4: 650ms;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

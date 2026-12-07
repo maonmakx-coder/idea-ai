@@ -156,4 +156,54 @@ CREATE TABLE IF NOT EXISTS notifications (
 CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, created_at DESC);
 `);
 
+// ---- additive migrations (safe on existing databases; never drop or rewrite user data) ----
+db.exec(`
+CREATE TABLE IF NOT EXISTS media (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  thumb_file_id TEXT REFERENCES files(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  source TEXT NOT NULL,
+  prompt TEXT,
+  meta TEXT,
+  favorite INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_media_user ON media(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_media_file ON media(file_id);
+`);
+function addColumn(table: string, column: string, type: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+// In-chat results (images, videos, files, projects) produced by the assistant's tools.
+addColumn('chat_messages', 'artifacts', 'TEXT');
+// Long-running operations (video renders) refresh their reservation so it does not expire mid-job.
+addColumn('ai_operations', 'heartbeat_at', 'INTEGER');
+
+// AI video generator jobs (scene pipeline). Survives restarts: interrupted jobs are marked failed on boot.
+db.exec(`
+CREATE TABLE IF NOT EXISTS video_jobs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  project_id TEXT NOT NULL,
+  op_id TEXT,
+  status TEXT NOT NULL,
+  stage TEXT,
+  progress REAL NOT NULL DEFAULT 0,
+  detail TEXT,
+  error TEXT,
+  error_code TEXT,
+  result TEXT,
+  options TEXT,
+  created_at INTEGER NOT NULL,
+  started_at INTEGER,
+  updated_at INTEGER NOT NULL,
+  finished_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_video_jobs_user ON video_jobs(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_video_jobs_project ON video_jobs(project_id, created_at DESC);
+`);
+
 export const now = () => Date.now();

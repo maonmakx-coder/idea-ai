@@ -108,7 +108,14 @@ export function storeBuffer(userId: string, buf: Buffer, name: string, mime: str
 export function storePath(userId: string, srcPath: string, name: string, mime: string, kind: string): FileRow {
   const id = crypto.randomUUID();
   const dest = path.join(userDir(userId), id);
-  fs.renameSync(srcPath, dest);
+  try {
+    fs.renameSync(srcPath, dest);
+  } catch (e) {
+    // Temp files may live on another filesystem than DATA_DIR (e.g. a Docker volume): copy instead.
+    if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e;
+    fs.copyFileSync(srcPath, dest);
+    fs.rmSync(srcPath, { force: true });
+  }
   const row: FileRow = {
     id,
     user_id: userId,

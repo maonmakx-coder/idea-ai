@@ -12,8 +12,8 @@ export function claude(): Anthropic {
   return client;
 }
 
-type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
+export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 interface BaseOpts {
   system: string;
@@ -35,7 +35,8 @@ function baseParams(o: BaseOpts) {
   };
 }
 
-function translateError(err: unknown): never {
+/** Maps provider errors to user-facing HTTP errors (aborts and our own errors pass through). */
+export function translateError(err: unknown): never {
   if (err instanceof HttpError) throw err;
   if (err instanceof Anthropic.APIUserAbortError) throw err;
   if (err instanceof Anthropic.AuthenticationError) {

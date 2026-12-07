@@ -5,8 +5,10 @@ import { parse } from '../validate.js';
 import { badRequest } from '../errors.js';
 import { runAiOperation } from '../services/quota.js';
 import { getUserFile, publicFile, storeBuffer } from '../services/files.js';
+import { addMedia } from '../services/gallery.js';
 import { editImage, generateImage, removeBackground, type ImageSize } from '../ai/media.js';
 import { generateJSON, langInstruction, S } from '../ai/claude.js';
+import { generateBrand } from '../services/brandgen.js';
 
 export const designRouter = Router();
 
@@ -25,7 +27,9 @@ designRouter.post('/image', async (req, res) => {
   const buf = await runAiOperation(req, res, { tool: 'design', action: 'image' }, (signal) =>
     generateImage(`${b.prompt}\n${STYLES[b.style] ?? ''}`.trim(), b.size as ImageSize, signal),
   );
-  res.json({ file: publicFile(storeBuffer(req.user!.id, buf, 'ai-image.png', 'image/png', 'image')) });
+  const file = storeBuffer(req.user!.id, buf, 'ai-image.png', 'image/png', 'image');
+  await addMedia(req.user!.id, file, { kind: 'image', source: 'design', prompt: b.prompt, meta: { style: b.style, size: b.size, action: 'generate' } });
+  res.json({ file: publicFile(file) });
 });
 
 designRouter.post('/product', async (req, res) => {
@@ -42,7 +46,9 @@ designRouter.post('/product', async (req, res) => {
     }
     return generateImage(prompt, b.size as ImageSize, signal);
   });
-  res.json({ file: publicFile(storeBuffer(req.user!.id, buf, 'product.png', 'image/png', 'image')) });
+  const file = storeBuffer(req.user!.id, buf, 'product.png', 'image/png', 'image');
+  await addMedia(req.user!.id, file, { kind: 'image', source: 'design', prompt: b.prompt, meta: { style: 'product', size: b.size, action: b.fileId ? 'edit' : 'generate' } });
+  res.json({ file: publicFile(file) });
 });
 
 designRouter.post('/edit', async (req, res) => {
@@ -52,7 +58,9 @@ designRouter.post('/edit', async (req, res) => {
   const buf = await runAiOperation(req, res, { tool: 'design', action: 'edit' }, (signal) =>
     editImage(fs.readFileSync(f.storage_path), f.mime, b.prompt, b.size as ImageSize, signal),
   );
-  res.json({ file: publicFile(storeBuffer(req.user!.id, buf, 'edited.png', 'image/png', 'image')) });
+  const file = storeBuffer(req.user!.id, buf, 'edited.png', 'image/png', 'image');
+  await addMedia(req.user!.id, file, { kind: 'image', source: 'design', prompt: b.prompt, meta: { size: b.size, action: 'edit' } });
+  res.json({ file: publicFile(file) });
 });
 
 designRouter.post('/remove-bg', async (req, res) => {
@@ -62,33 +70,9 @@ designRouter.post('/remove-bg', async (req, res) => {
   const buf = await runAiOperation(req, res, { tool: 'design', action: 'remove-bg' }, (signal) =>
     removeBackground(fs.readFileSync(f.storage_path), f.mime, signal),
   );
-  res.json({ file: publicFile(storeBuffer(req.user!.id, buf, 'no-background.png', 'image/png', 'image')) });
-});
-
-/** Strips anything executable from AI-produced SVG. */
-export function sanitizeSvg(svg: string) {
-  let s = svg.trim();
-  const start = s.indexOf('<svg');
-  const end = s.lastIndexOf('</svg>');
-  if (start < 0 || end < 0) return '';
-  s = s.slice(start, end + 6);
-  s = s
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '')
-    .replace(/(href|xlink:href)\s*=\s*("|')\s*(javascript:|data:text|https?:)[^"']*\2/gi, '');
-  if (!/xmlns=/.test(s)) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-  return s;
-}
-
-const BRAND_SCHEMA = S.obj({
-  brandName: S.str(),
-  tagline: S.str(),
-  logos: S.arr(S.obj({ name: S.str(), concept: S.str(), svg: S.str('complete standalone SVG, viewBox 0 0 512 512') })),
-  palette: S.arr(S.obj({ name: S.str(), hex: S.str(), usage: S.str() })),
-  typography: S.obj({ heading: S.str('Google Font family'), body: S.str('Google Font family') }),
-  voice: S.str('brand voice description'),
-  guidelines: S.arr(S.str()),
+  const file = storeBuffer(req.user!.id, buf, 'no-background.png', 'image/png', 'image');
+  await addMedia(req.user!.id, file, { kind: 'image', source: 'remove-bg', prompt: null, meta: { action: 'remove-bg', parentFile: f.id } });
+  res.json({ file: publicFile(file) });
 });
 
 designRouter.post('/brand', async (req, res) => {
@@ -102,16 +86,7 @@ designRouter.post('/brand', async (req, res) => {
     }),
     req.body,
   );
-  type Brand = { brandName: string; tagline: string; logos: { name: string; concept: string; svg: string }[]; palette: unknown[]; typography: unknown; voice: string; guidelines: string[] };
-  const brand = await runAiOperation(req, res, { tool: 'design', action: 'brand' }, (signal) =>
-    generateJSON<Brand>({
-      system: `You are a world-class brand identity designer. Create 4 distinct, professional logo concepts as clean SVG (vector shapes, gradients allowed, text as <text> using common fonts, no external images, no scripts). Each logo must look polished and balanced inside viewBox 0 0 512 512. Provide a harmonious palette of 5-6 colours. ${langInstruction(b.lang)} Keep the brand name exactly as given in the logos.`,
-      messages: [{ role: 'user', content: `Brand name: ${b.name}\nIndustry: ${b.industry}\nDescription: ${b.description}\nStyle: ${b.style}` }],
-      schema: BRAND_SCHEMA,
-      signal,
-    }),
-  );
-  brand.logos = brand.logos.map((l) => ({ ...l, svg: sanitizeSvg(l.svg) })).filter((l) => l.svg);
+  const brand = await runAiOperation(req, res, { tool: 'design', action: 'brand' }, (signal) => generateBrand(b, signal));
   res.json({ brand });
 });
 

@@ -21,22 +21,10 @@ import {
   type SheetContent,
   type SlideContent,
 } from '../services/office.js';
-import { saveProject, toProject } from './projects.js';
-import type Anthropic from '@anthropic-ai/sdk';
+import { buildOffice, generateOfficeContent, saveOfficeDocument, safeTitle, type OfficeContent } from '../services/officegen.js';
+import { saveProject } from './projects.js';
 
 export const officeRouter = Router();
-
-const TEMPLATES: Record<string, string> = {
-  free: '',
-  report: 'A professional business report: executive summary, background, analysis with a data table, findings, recommendations, conclusion.',
-  cv: 'A professional CV/résumé: name & contact line, professional summary, experience (role, company, dates, achievement bullets), education, skills table, languages, certifications. Use realistic placeholders in [brackets] for unknown personal details.',
-  letter: 'A formal business letter with sender, date, recipient, subject, body, closing.',
-  proposal: 'A business proposal: problem, solution, scope, timeline table, pricing table, terms.',
-  budget: 'A budget spreadsheet with categories, monthly columns, SUM formulas for totals and a variance column.',
-  invoice: 'An invoice spreadsheet with line items, quantity, unit price, line total formulas, subtotal, tax and grand total formulas.',
-  pitch: 'A startup pitch deck: problem, solution, market, product, business model, traction stats, team, ask.',
-  training: 'A training/lesson presentation with objectives, sections, key points, a quote, summary.',
-};
 
 officeRouter.post('/generate', async (req, res) => {
   const b = parse(
@@ -49,59 +37,10 @@ officeRouter.post('/generate', async (req, res) => {
     }),
     req.body,
   );
-  const files = b.fileIds.map((id) => getUserFile(req.user!.id, id));
-  const blocks: Anthropic.Beta.BetaContentBlockParam[] = [];
-  for (const f of files) blocks.push(...(await fileToBlocks(f)));
-  const brief = `${TEMPLATES[b.template] ?? ''}\n\nUser request:\n${b.prompt}`;
-  const lang = langInstruction(b.lang);
-
-  const content = await runAiOperation<DocContent | SheetContent | SlideContent>(req, res, { tool: 'office', action: `generate:${b.type}` }, (signal) => {
-    const messages = [{ role: 'user' as const, content: [...blocks, { type: 'text' as const, text: brief }] }];
-    if (b.type === 'docx') {
-      return generateJSON<DocContent>({
-        system: `You are an expert document writer creating polished Word documents. Produce complete, well-structured, substantive content (no lorem ipsum). Tables: first row is the header. ${lang}`,
-        messages,
-        schema: DOC_SCHEMA,
-        signal,
-      });
-    }
-    if (b.type === 'xlsx') {
-      return generateJSON<SheetContent>({
-        system: `You are an Excel expert building professional spreadsheets. Use real Excel formulas (SUM, AVERAGE, IF, VLOOKUP/XLOOKUP, ROUND, etc.) where calculations are needed; row 1 is the header so data starts at row 2. Provide realistic sample data when the user gives none. ${lang}`,
-        messages,
-        schema: SHEET_SCHEMA,
-        signal,
-      });
-    }
-    return generateJSON<SlideContent>({
-      system: `You are a presentation designer creating clear, persuasive slide decks (8-14 slides). Concise bullets (max 6 per slide, max ~12 words each), varied layouts, speaker notes on every slide, an elegant colour theme. ${lang}`,
-      messages,
-      schema: SLIDES_SCHEMA,
-      signal,
-    });
-  });
-
-  const built = await buildOffice(b.type, content);
-  const file = storeBuffer(req.user!.id, built, `${safeTitle(content.title)}.${b.type}`, OFFICE_MIME[b.type], 'document');
-  const project = saveProject(req.user!.id, 'office', content.title.slice(0, 120) || 'Document', {
-    docType: b.type,
-    prompt: b.prompt,
-    lang: b.lang,
-    content,
-    fileId: file.id,
-  });
-  res.json({ project: toProject(project), file: publicFile(file), content });
+  b.fileIds.forEach((id) => getUserFile(req.user!.id, id));
+  const content = await runAiOperation<OfficeContent>(req, res, { tool: 'office', action: `generate:${b.type}` }, (signal) => generateOfficeContent(req.user!.id, b, signal));
+  res.json(await saveOfficeDocument(req.user!.id, b, content));
 });
-
-function safeTitle(t: string) {
-  return (t || 'document').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'document';
-}
-
-async function buildOffice(type: 'docx' | 'xlsx' | 'pptx', content: unknown) {
-  if (type === 'docx') return buildDocx(content as DocContent);
-  if (type === 'xlsx') return buildXlsx(content as SheetContent);
-  return buildPptx(content as SlideContent);
-}
 
 /** Rebuilds an Office file from user-edited structured content (no AI, not counted). */
 officeRouter.post('/export', async (req, res) => {
