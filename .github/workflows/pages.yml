@@ -1,4 +1,5 @@
 name: Deploy website to GitHub Pages
+# Publishes only the site/ folder (the IDEA AI marketing website).
 
 on:
   push:
