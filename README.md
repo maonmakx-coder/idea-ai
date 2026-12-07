@@ -46,6 +46,16 @@ Tests (quota rules, office file generation, a real ffmpeg export, and HTTP secur
 npm test
 ```
 
+## Try it in your browser (GitHub Codespaces)
+
+No installs and no card: GitHub runs the whole app (server included) for you.
+
+1. On the repository page on GitHub, pick the branch, then **Code → Codespaces → Create codespace on …**.
+2. Optional: paste `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` when GitHub asks for them. Without them the site opens and every AI tool says which key is missing.
+3. Wait a few minutes for the first setup (ffmpeg, dependencies, build). The app then opens in a new tab on port 8787. If it doesn't, open the **Ports** tab and click the address on port 8787.
+
+The setup lives in `.devcontainer/`. Data is kept in the codespace; the app log is `~/idea-ai.log`.
+
 ## Deploy as a live website (Render)
 
 The repository includes a `Dockerfile` (with ffmpeg) and a `render.yaml` blueprint.

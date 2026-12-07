@@ -1,0 +1,24 @@
+{
+  "name": "IDEA AI",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "forwardPorts": [8787],
+  "portsAttributes": {
+    "8787": { "label": "IDEA AI", "onAutoForward": "openBrowser" }
+  },
+  "secrets": {
+    "ANTHROPIC_API_KEY": {
+      "description": "Optional. Chat, websites, video scripts. Leave empty to try the site without it.",
+      "documentationUrl": "https://console.anthropic.com/settings/keys"
+    },
+    "OPENAI_API_KEY": {
+      "description": "Optional. Images, voice-over and subtitles. Leave empty to try the site without it.",
+      "documentationUrl": "https://platform.openai.com/api-keys"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh"
+}
