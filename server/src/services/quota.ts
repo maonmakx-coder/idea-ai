@@ -5,7 +5,7 @@ import { config } from '../config.js';
 import { HttpError } from '../errors.js';
 import { isPremium } from './subscription.js';
 
-export type ToolName = 'website' | 'design' | 'video' | 'office' | 'windows' | 'code' | 'chat';
+export type ToolName = 'website' | 'design' | 'video' | 'office' | 'windows' | 'code' | 'chat' | 'image' | 'logo' | 'video-ai' | 'writer' | 'pdf' | 'dev';
 
 export const QUOTA_EXCEEDED_MESSAGE =
   'You have used all 5 free AI operations. Your free access will be restored in 12 hours. Subscribe to IDEA AI for premium access.';
@@ -30,7 +30,7 @@ function loadQuota(userId: string, t: number): QuotaRow {
 function expireStaleReservations(userId: string, t: number) {
   db.prepare(
     `UPDATE ai_operations SET status = 'expired', idempotency_key = NULL, finished_at = ?
-     WHERE user_id = ? AND status = 'pending' AND created_at < ?`,
+     WHERE user_id = ? AND status = 'pending' AND COALESCE(heartbeat_at, created_at) < ?`,
   ).run(t, userId, t - config.quota.reservationTtlMs);
 }
 
@@ -133,6 +133,11 @@ export function completeOperation(opId: string) {
   }).immediate();
 }
 
+/** Keeps a long-running reservation (e.g. a video render) from expiring while its job is still working. */
+export function touchOperation(opId: string) {
+  db.prepare(`UPDATE ai_operations SET heartbeat_at = ? WHERE id = ? AND status = 'pending'`).run(now(), opId);
+}
+
 /** Releases a reservation without charging it (failed or cancelled request). */
 export function releaseOperation(opId: string, status: 'failed' | 'cancelled', error?: string) {
   db.prepare(
@@ -157,24 +162,58 @@ export async function runAiOperation<T>(
   meta: { tool: ToolName; action: string },
   fn: (signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
+  return runMeteredOperation(req, res, meta, async (signal) => ({ value: await fn(signal), charge: true }));
+}
+
+/**
+ * Like runAiOperation, but the finished callback decides whether the operation is charged:
+ * a chat turn whose every tool call failed is released instead of counted.
+ */
+export interface MeteredContext {
+  opId: string;
+  /**
+   * Hands the reservation over to a background job (e.g. a video render started from the chat):
+   * the job then completes or releases it, and this request no longer does.
+   */
+  transfer: () => string;
+}
+
+export async function runMeteredOperation<T>(
+  req: Request,
+  res: Response,
+  meta: { tool: ToolName; action: string },
+  fn: (signal: AbortSignal, ctx: MeteredContext) => Promise<{ value: T; charge: boolean; note?: string }>,
+): Promise<T> {
   const user = req.user!;
   const opId = reserveOperation(user.id, meta.tool, meta.action, req.get('idempotency-key') ?? undefined);
   const controller = new AbortController();
+  let transferred = false;
+  const ctx: MeteredContext = {
+    opId,
+    transfer: () => {
+      transferred = true;
+      return opId;
+    },
+  };
   const onClose = () => {
     if (!res.writableFinished) controller.abort();
   };
   res.on('close', onClose);
   try {
-    const result = await fn(controller.signal);
+    const out = await fn(controller.signal, ctx);
+    if (transferred) return out.value;
     if (controller.signal.aborted) throw new OperationCancelled();
-    completeOperation(opId);
-    return result;
+    if (out.charge) completeOperation(opId);
+    else releaseOperation(opId, 'failed', out.note ?? 'No result was produced');
+    return out.value;
   } catch (err) {
-    releaseOperation(
-      opId,
-      controller.signal.aborted ? 'cancelled' : 'failed',
-      err instanceof Error ? err.message : String(err),
-    );
+    if (!transferred) {
+      releaseOperation(
+        opId,
+        controller.signal.aborted ? 'cancelled' : 'failed',
+        err instanceof Error ? err.message : String(err),
+      );
+    }
     throw err;
   } finally {
     res.off('close', onClose);

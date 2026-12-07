@@ -15,7 +15,7 @@ filesRouter.post('/', upload.array('files', 10), (req, res) => {
 
 filesRouter.get('/', (req, res) => {
   const rows = db
-    .prepare('SELECT * FROM files WHERE user_id = ? ORDER BY created_at DESC LIMIT 200')
+    .prepare("SELECT * FROM files WHERE user_id = ? AND kind != 'thumb' ORDER BY created_at DESC LIMIT 200")
     .all(req.user!.id) as FileRow[];
   res.json({ files: rows.map(publicFile) });
 });
@@ -26,9 +26,13 @@ filesRouter.get('/:id', (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   // SVG/HTML uploads are always downloaded, never rendered inline on our origin.
   const inline = /^(image\/(png|jpe?g|webp|gif)|video\/|audio\/|application\/pdf)/.test(f.mime);
+  // RFC 6266: plain ASCII fallback first, then the exact UTF-8 name (Arabic names are kept).
+  const ext = /\.[a-z0-9]{1,8}$/i.exec(f.original_name)?.[0] ?? '';
+  const ascii = f.original_name.replace(/[^\x20-\x7e]/g, '').replace(/["\\;]/g, '').replace(/^[-_. ]+/, '');
+  const fallback = ascii.replace(ext, '').replace(/[-_. ]/g, '').length >= 3 ? ascii : `idea-ai-${f.id.slice(0, 8)}${ext}`;
   res.setHeader(
     'Content-Disposition',
-    `${inline && req.query.download === undefined ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(f.original_name)}`,
+    `${inline && req.query.download === undefined ? 'inline' : 'attachment'}; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(f.original_name)}`,
   );
   res.sendFile(f.storage_path, { acceptRanges: true });
 });

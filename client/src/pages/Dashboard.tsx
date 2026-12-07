@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Clock, Code2, FileSpreadsheet, Globe, MessageSquare, Monitor, Palette, Sparkles, Video } from 'lucide-react';
+import { ArrowUp, Clock, Code2, FileSpreadsheet, Film, FolderOpen, Globe, MessageSquare, Monitor, Palette, Sparkles, Video } from 'lucide-react';
 import { api, type UploadedFile } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -9,7 +9,7 @@ import { UsageMeter } from '../components/UsageMeter';
 import { Card, Empty } from '../components/ui';
 
 interface Dash {
-  projects: { id: string; type: string; title: string; thumbnail: string | null; updated_at: number }[];
+  projects: { id: string; type: string; subtype?: string | null; title: string; thumbnail: string | null; updated_at: number }[];
   counts: { type: string; n: number }[];
   chats: { id: string; title: string; updated_at: number }[];
 }
@@ -22,6 +22,15 @@ export const TOOL_META = {
   windows: { icon: <Monitor size={20} />, to: '/windows', color: '#3b82f6' },
   code: { icon: <Code2 size={20} />, to: '/code', color: '#06b6d4' },
 } as const;
+
+const AI_VIDEO_LOOK = { icon: <Film size={20} />, to: '/video-generator', color: '#a855f7' };
+
+/** How a saved project looks and where it opens: AI videos open in the AI Video Generator, other videos in the editor. */
+export function projectLook(p: { type: string; subtype?: string | null }) {
+  if (p.type === 'video' && p.subtype === 'ai-video') return AI_VIDEO_LOOK;
+  return TOOL_META[p.type as keyof typeof TOOL_META] ?? { icon: <FolderOpen size={20} />, to: '/projects', color: '#64748b' };
+}
+export const projectHref = (p: { id: string; type: string; subtype?: string | null }) => `${projectLook(p).to}?project=${p.id}`;
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -100,8 +109,8 @@ export default function Dashboard() {
           ) : (
             <div className="list">
               {data.projects.map((p) => (
-                <Link key={p.id} to={`${TOOL_META[p.type as keyof typeof TOOL_META]?.to ?? '/projects'}?project=${p.id}`} className="list-item">
-                  <span className="tool-dot" style={{ background: TOOL_META[p.type as keyof typeof TOOL_META]?.color }}>{TOOL_META[p.type as keyof typeof TOOL_META]?.icon}</span>
+                <Link key={p.id} to={projectHref(p)} className="list-item">
+                  <span className="tool-dot" style={{ background: projectLook(p).color }}>{projectLook(p).icon}</span>
                   <span className="grow ellipsis">{p.title}</span>
                   <span className="muted xsmall">{fmtDate(p.updated_at)}</span>
                 </Link>

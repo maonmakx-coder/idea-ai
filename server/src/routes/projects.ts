@@ -21,9 +21,11 @@ interface ProjectRow {
   updated_at: number;
 }
 
-export const toProject = (p: ProjectRow, withData = true) => ({
+export const toProject = (p: ProjectRow & { subtype?: string | null }, withData = true) => ({
   id: p.id,
   type: p.type,
+  /** Variant of a type, e.g. "ai-video" for projects of the AI Video Generator (type "video"). */
+  subtype: p.subtype ?? (p.type === 'video' && withData ? ((JSON.parse(p.data) as { kind?: string })?.kind ?? null) : null),
   title: p.title,
   thumbnail: p.thumbnail,
   publishedSlug: p.published_slug,
@@ -31,6 +33,10 @@ export const toProject = (p: ProjectRow, withData = true) => ({
   updatedAt: p.updated_at,
   ...(withData ? { data: JSON.parse(p.data) } : {}),
 });
+
+/** List columns: everything but the (possibly large) data, plus the subtype. */
+export const LIST_COLUMNS = `id, user_id, type, title, '' AS data, thumbnail, published_slug, created_at, updated_at,
+  CASE WHEN type = 'video' THEN json_extract(data, '$.kind') END AS subtype`;
 
 export function getOwnedProject(userId: string, id: string): ProjectRow {
   const p = db.prepare('SELECT * FROM projects WHERE id = ? AND user_id = ?').get(id, userId) as ProjectRow | undefined;
@@ -72,9 +78,9 @@ projectsRouter.get('/', (req, res) => {
   );
   const rows = (
     q.type
-      ? db.prepare('SELECT * FROM projects WHERE user_id = ? AND type = ? ORDER BY updated_at DESC LIMIT ?').all(req.user!.id, q.type, q.limit)
-      : db.prepare('SELECT * FROM projects WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?').all(req.user!.id, q.limit)
-  ) as ProjectRow[];
+      ? db.prepare(`SELECT ${LIST_COLUMNS} FROM projects WHERE user_id = ? AND type = ? ORDER BY updated_at DESC LIMIT ?`).all(req.user!.id, q.type, q.limit)
+      : db.prepare(`SELECT ${LIST_COLUMNS} FROM projects WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`).all(req.user!.id, q.limit)
+  ) as (ProjectRow & { subtype: string | null })[];
   res.json({ projects: rows.map((r) => toProject(r, false)) });
 });
 
@@ -125,8 +131,13 @@ projectsRouter.put('/:id', (req, res) => {
   res.json({ project: toProject(getOwnedProject(req.user!.id, existing.id)) });
 });
 
-projectsRouter.delete('/:id', (req, res) => {
-  getOwnedProject(req.user!.id, req.params.id);
+projectsRouter.delete('/:id', async (req, res) => {
+  const p = getOwnedProject(req.user!.id, req.params.id);
+  if (p.type === 'video') {
+    // AI videos: stop a render in progress and remove the generated scene files (the finished videos stay in the gallery).
+    const { discardVideoProject } = await import('../services/videogen.js');
+    discardVideoProject(req.user!.id, p.id, p.data);
+  }
   db.prepare('DELETE FROM projects WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });

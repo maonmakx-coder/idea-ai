@@ -175,8 +175,9 @@ videoRouter.post('/translate-subtitles', async (req, res) => {
 
 videoRouter.post('/tts', async (req, res) => {
   const b = parse(z.object({ text: z.string().trim().min(1).max(4000), voice: z.enum(VOICES).default('alloy') }), req.body);
-  const buf = await runAiOperation(req, res, { tool: 'video', action: 'tts' }, (signal) => textToSpeech(b.text, b.voice, signal));
-  res.json({ file: publicFile(storeBuffer(req.user!.id, buf, 'voice-over.mp3', 'audio/mpeg', 'audio')) });
+  const lang = /[\u0600-\u06FF]/.test(b.text) ? 'ar' : 'en';
+  const speech = await runAiOperation(req, res, { tool: 'video', action: 'tts' }, (signal) => textToSpeech(b.text, b.voice, signal, lang));
+  res.json({ file: publicFile(storeBuffer(req.user!.id, speech.buf, `voice-over.${speech.ext}`, speech.mime, 'audio')) });
 });
 
 const SCRIPT_SCHEMA = S.obj({
@@ -230,7 +231,7 @@ videoRouter.post('/remove-bg', async (req, res) => {
   if (f.size > 40 * 1024 * 1024) throw badRequest('Background removal supports videos up to 40MB');
   const dataUri = `data:${f.mime};base64,${fs.readFileSync(f.storage_path).toString('base64')}`;
   const urls = await runAiOperation(req, res, { tool: 'video', action: 'remove-bg' }, (signal) =>
-    runReplicate(config.replicate.videoBgModel, { input_video: dataUri, video: dataUri }, signal),
+    runReplicate(config.replicate.videoBgModel, { input_video: dataUri, video: dataUri }, signal, { feature: 'Video background removal', envName: 'REPLICATE_VIDEO_BG_MODEL' }),
   );
   const url = urls.find((u) => u.startsWith('https://'));
   if (!url) throw new HttpError(502, 'REPLICATE_EMPTY', 'The provider returned no video');

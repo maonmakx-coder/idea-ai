@@ -2,8 +2,10 @@
 
 IDEA AI is an Arabic-first (RTL) and English AI creation platform. It includes:
 
-- An AI chat assistant
+- An AI chat assistant that runs the tools itself: ask it for an image, a video, a website, a logo or a deck and the result appears in the chat
 - An AI website builder
+- An AI image generator with a gallery
+- An AI video generator: text or photos become a narrated, subtitled MP4 of up to 10 minutes, built scene by scene
 - A design studio
 - A video studio
 - Office AI (Word, Excel and PowerPoint)
@@ -61,17 +63,47 @@ The AI is never simulated. If a provider is missing, the app shows a clear messa
 
 | Feature | Variables |
 |---|---|
-| Chat, website builder, code, Office AI, Windows apps, brand and layouts, video scripts | `ANTHROPIC_API_KEY` |
-| Text-to-image, product images, AI photo edits, subtitles and transcription, voice-over (TTS) | `OPENAI_API_KEY` |
+| Chat, website builder, code, Office AI, Windows apps, brand and layouts, video scripts and storyboards | `ANTHROPIC_API_KEY` |
+| Text-to-image, product images, AI photo edits, the AI video generator's scene pictures, subtitles and transcription, voice-over (TTS) | `OPENAI_API_KEY` |
 | Image background removal | `REMOVEBG_API_KEY` |
-| Text-to-video, video background removal | `REPLICATE_API_TOKEN`, `REPLICATE_VIDEO_MODEL`, `REPLICATE_VIDEO_BG_MODEL` |
-| Trim, merge, crop, resize, transitions, effects, music, burned-in subtitles, MP4 export | `ffmpeg` installed |
+| Generated video clips (the AI video generator's "clips" engine), video background removal | `REPLICATE_API_TOKEN`, `REPLICATE_VIDEO_MODEL`, `REPLICATE_VIDEO_BG_MODEL` |
+| Trim, merge, crop, resize, transitions, effects, music, burned-in subtitles, MP4 export, and every AI video generator render | `ffmpeg` installed |
 | Google sign-in | `FIREBASE_*` (server) and `VITE_FIREBASE_*` (client) |
 | Subscriptions | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
 | Email notifications | `SMTP_URL`, `MAIL_FROM` (in-app notifications always work) |
 | Server-side `.exe` builds | `ENABLE_SERVER_BUILDS=true` and the .NET 8 SDK |
 
 **Settings → Platform services** shows what is active on a running server, as does `GET /api/status`.
+
+### AI video generator
+
+The generator (`/video-generator`, or "make a video about…" in the chat) writes a storyboard, makes each scene, records the voice-over, adds subtitles, titles, transitions and optional music, and renders one MP4. Long videos are made scene by scene and joined, so the length is limited by `VIDEO_MAX_SECONDS`, not by the AI providers. A request for more than the limit is shortened, and the user is told.
+
+It has two engines. The page shows an engine as not connected, with the missing variable, until its requirements are met:
+
+| Engine | What each scene is | Needs |
+|---|---|---|
+| `motion` | An AI picture brought to life with camera moves (zoom, pan) | `OPENAI_API_KEY` and ffmpeg |
+| `clips` | A clip from the generative video model you chose on Replicate (5–10 s each) | `REPLICATE_API_TOKEN`, `REPLICATE_VIDEO_MODEL` and ffmpeg |
+
+The storyboard needs `ANTHROPIC_API_KEY`. A video made from the user's own photos skips it: one scene per photo, for free. A finished video costs one AI operation. Writing the storyboard first costs one more. A cancelled or failed render is not counted. A re-render that needs no new picture, voice-over or clip is free.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `VIDEO_MAX_SECONDS` | `600` | Longest video, in seconds (10–1800). |
+| `VIDEO_MAX_SCENES` | `120` | Most scenes in one video (1–200). |
+| `VIDEO_PARALLEL_JOBS` | `1` | Videos rendered at the same time on this server; the others wait in a queue. |
+| `VIDEO_IMAGE_CONCURRENCY`, `VIDEO_CLIP_CONCURRENCY`, `VIDEO_VOICE_CONCURRENCY` | `3`, `2`, `4` | Parallel AI calls inside one video. |
+| `VIDEO_DEFAULT_ENGINE` | empty | `motion` or `clips` when a request doesn't choose. Empty means `clips` when `REPLICATE_VIDEO_MODEL` is set, otherwise `motion`. |
+| `REPLICATE_POLL_MS` | `3000` | How often a running Replicate prediction is checked. |
+| `REPLICATE_API_BASE` | `https://api.replicate.com` | Only to route Replicate calls through a proxy. |
+| `OPENAI_TTS_MODEL` | `gpt-4o-mini-tts` | The voice-over model. OpenAI's Speech API TTS models shut down on 2027-01-06, so from that date the default becomes `OPENAI_REALTIME_TTS_MODEL`. If the configured model is gone, the server switches to that model by itself. |
+| `OPENAI_REALTIME_TTS_MODEL` | `gpt-realtime-2.1-mini` | The Realtime voice model used for voice-overs after that date. |
+| `OPENAI_REALTIME_URL` | derived | An explicit Realtime WebSocket URL, only if your OpenAI endpoint needs one. |
+
+Burned-in subtitles use the Noto Sans Arabic and Noto Sans fonts. The Docker image includes them. On other hosts, install them (Debian and Ubuntu: `fonts-noto-core`); otherwise ffmpeg falls back to another installed font.
+
+Long videos take a while. A 10-minute video has about 75 scenes, so it needs about 75 pictures (or clips) and 75 voice-overs before the final render. The page and the chat card show the real progress of each step. The user can leave the page while it renders.
 
 ## 3. Free quota and premium limits (server enforced)
 

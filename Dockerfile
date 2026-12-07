@@ -11,7 +11,12 @@ RUN npm run build && npm prune --omit=dev
 
 # ---- run ----
 FROM node:24-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+# ffmpeg renders the videos. The burned-in captions ask for "Noto Sans Arabic" / "Noto Sans",
+# so only those two families are kept from fonts-noto-core (2.5 MB instead of 42 MB).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg fonts-noto-core \
+ && find /usr/share/fonts/truetype/noto -type f ! -name 'NotoSans-*' ! -name 'NotoSansArabic-*' -delete \
+ && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=8787 DATA_DIR=/data
 WORKDIR /app
 COPY --from=build /app/package.json ./
