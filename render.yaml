@@ -1,0 +1,29 @@
+# One-click deploy on Render (render.com → New → Blueprint → pick this repository).
+services:
+  - type: web
+    name: idea-ai
+    runtime: docker
+    healthCheckPath: /api/health
+    disk:
+      name: idea-ai-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: PUBLIC_SITE_BASE_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: REMOVEBG_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

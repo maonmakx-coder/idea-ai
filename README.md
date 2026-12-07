@@ -20,7 +20,7 @@ It also has accounts, per-user storage, Stripe subscriptions, and a server-enfor
 
 ## 1. Quick start
 
-Requirements: Node.js 22 or later, and `ffmpeg` on the PATH for the video tools.
+Requirements: Node.js 24 or later, and `ffmpeg` on the PATH for the video tools.
 
 ```bash
 npm install
@@ -43,6 +43,17 @@ Tests (quota rules, office file generation, a real ffmpeg export, and HTTP secur
 ```bash
 npm test
 ```
+
+## Deploy as a live website (Render)
+
+The repository includes a `Dockerfile` (with ffmpeg) and a `render.yaml` blueprint.
+
+1. Push this repository to GitHub.
+2. On render.com: **New → Blueprint**, pick the repository and confirm. Render builds the Docker image and gives you a URL such as `https://idea-ai.onrender.com`.
+3. In the service's **Environment** tab, set `APP_URL` and `PUBLIC_SITE_BASE_URL` to that URL, set `ADMIN_EMAILS`, and add the API keys you have (see the table below). `SESSION_SECRET` is generated automatically.
+4. The blueprint attaches a persistent disk at `/data` for the SQLite database and uploads; persistent disks require a paid Render instance. Without a disk, data is lost on every redeploy.
+
+Any other host that runs Docker works the same way: run the image with a volume on `/data` and the environment variables above.
 
 ## 2. Which feature needs which configuration
 
