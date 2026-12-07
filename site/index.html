@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDEA AI</title>
+<meta name="description" content="IDEA AI — منصة واحدة لبناء المواقع والتصميم والفيديو ومستندات الأوفيس وتطبيقات ويندوز والبرمجة بالذكاء الاصطناعي.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14a13 13 0 0 0-7 24v5h14v-5a13 13 0 0 0-7-24zM26 47h12v3H26z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident product launch, Arabic first, plain about what is free and what costs money.
+   IDEA: the product's own night workspace — the site is a window onto the real app.
+   PICTURE: the real dashboard screenshot in a lit browser frame, with a phone beside it.
+   COLOUR and TYPE: the brand's navy #070b1f, violet #8b5cf6, cyan #22d3ee; Cairo for Arabic, Inter for English.
+   LAYOUT: nav, hero with picture, tools grid, screen switcher, three steps, pricing, payments, FAQ, closing band, footer. */
+:root{color-scheme:dark;--bg:#070b1f;--bg2:#0d1438;--card:#111842;--ink:#eef0ff;--muted:#a3abd9;--line:rgba(148,163,255,.16);--v:#8b5cf6;--i:#6366f1;--c:#22d3ee;--ok:#22c55e;--grad:linear-gradient(135deg,#8b5cf6,#6366f1 50%,#22d3ee)}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5ff;--bg2:#eceeff;--card:#fff;--ink:#141838;--muted:#555c8a;--line:rgba(49,46,129,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Cairo,Inter,system-ui,sans-serif;overflow-x:clip}
+html[lang=en] body{font-family:Inter,Cairo,system-ui,sans-serif;font-size:16px}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:10px}
+h3{font-size:19px;font-weight:800}
+p{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,8vw,104px) 0}
+.alt{background:var(--bg2)}
+.sub{color:var(--muted);max-width:62ch;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--v)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.btn.p{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 30px rgba(139,92,246,.4)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;font-family:Inter,sans-serif}
+.logo i{width:36px;height:36px;border-radius:10px;background:var(--grad);display:grid;place-items:center}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu{display:flex;gap:22px;flex:1}
+.menu a{text-decoration:none;color:var(--muted);font-weight:600}
+.menu a:hover{color:var(--ink)}
+.lang{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:860px){.menu{display:none}nav .w{justify-content:space-between}.navcta{display:none}}
+/* hero */
+.hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;background:radial-gradient(600px 320px at 70% 30%,rgba(139,92,246,.35),transparent 70%),radial-gradient(500px 280px at 20% 60%,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--muted);margin-bottom:18px}
+.pill span{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin-top:14px;font-size:14px;color:var(--muted)}
+.shot{position:relative}
+.frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#050816;box-shadow:0 30px 80px rgba(2,6,30,.6),0 0 0 1px rgba(139,92,246,.15)}
+.bar{display:flex;gap:6px;padding:10px 12px;background:#0b1030;border-bottom:1px solid rgba(255,255,255,.06)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2b3366}
+.frame img{display:block;width:100%;height:auto}
+.phone{position:absolute;bottom:-34px;inset-inline-start:-28px;width:26%;border-radius:22px;border:6px solid #1c2147;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.5);background:#050816}
+.phone img{display:block;width:100%;height:auto}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.phone{width:28%;inset-inline-start:-6px;bottom:-24px;border-width:4px;border-radius:16px}}
+/* tools */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tool{padding:24px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.ic svg{width:24px;height:24px}
+.tool p{color:var(--muted);font-size:15.5px}
+.tool ul{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:14.5px}
+/* screens */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:28px 0 20px;padding-bottom:4px}
+.tab{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--grad);color:#fff;border-color:transparent}
+.cap{color:var(--muted);margin-top:14px;font-size:15px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px;counter-reset:s}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.step b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(139,92,246,.18);color:#c4b5fd;font-size:18px;margin-bottom:14px;font-family:Inter}
+:root[data-theme=light] .step b{color:#6d28d9}
+.step p{color:var(--muted);margin-top:6px}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px;align-items:stretch}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px}}
+.plan{padding:28px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.plan.hot{border:2px solid var(--v);box-shadow:0 20px 60px rgba(139,92,246,.28)}
+.tag{align-self:flex-start;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:rgba(34,197,94,.15);color:var(--ok)}
+.price{display:flex;align-items:baseline;gap:6px}
+.price strong{font-size:clamp(40px,5vw,52px);font-family:Inter;font-weight:800;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.price span{color:var(--muted);white-space:nowrap}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:15.5px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:4px;border-radius:50%;background:rgba(34,197,94,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan li.pro::before{background-color:rgba(251,191,36,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fbbf24'%3E%3Cpath d='M3 8l5 4 4-7 4 7 5-4-2 11H5z'/%3E%3C/svg%3E")}
+.plan .btn{margin-top:auto}
+.note{color:var(--muted);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{padding:22px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.box ul{margin:10px 0 0;padding-inline-start:20px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:6px}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--v);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;max-width:75ch}
+.final{text-align:center;border-radius:28px;padding:clamp(40px,6vw,72px) 24px;background:radial-gradient(600px 240px at 50% 0,rgba(139,92,246,.45),transparent 70%),var(--card);border:1px solid var(--line)}
+.final .cta{justify-content:center;margin-top:24px}
+.final .sub{margin:12px auto 0}
+footer{padding:36px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .w{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(440px,calc(100vw - 32px));padding:26px}
+dialog::backdrop{background:rgba(3,6,24,.7)}
+dialog p{color:var(--muted);margin:10px 0 20px}
+.fade{animation:up .6s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+</style>
+</head>
+<body>
+
+<nav><div class="w">
+  <a class="logo" href="#top" aria-label="IDEA AI"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2zM9 20h6v2H9z"/></svg></i><span>IDEA <b>AI</b></span></a>
+  <div class="menu">
+    <a href="#tools" data-en="Tools">الأدوات</a>
+    <a href="#screens" data-en="Product">المنصة</a>
+    <a href="#pricing" data-en="Pricing">الأسعار</a>
+    <a href="#faq" data-en="FAQ">الأسئلة الشائعة</a>
+  </div>
+  <button class="lang" id="lang" type="button" aria-label="Change language">English</button>
+  <a class="btn p navcta" href="#" data-app="/register" data-en="Start free">ابدأ مجاناً</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="w hgrid">
+  <div class="fade">
+    <div class="pill"><span></span><b data-en="Arabic &amp; English · RTL first">العربية والإنجليزية · من اليمين لليسار</b></div>
+    <h1 data-en="Turn every idea into reality with <em>IDEA AI</em>">حوّل كل فكرة إلى واقع مع <em>IDEA AI</em></h1>
+    <p class="sub" data-en="One AI workspace to build websites, design graphics, edit video, create Word, Excel and PowerPoint files, develop Windows apps and write code.">مساحة عمل واحدة بالذكاء الاصطناعي: ابنِ المواقع، صمّم الجرافيك، حرّر الفيديو، أنشئ ملفات Word و Excel و PowerPoint، طوّر تطبيقات ويندوز واكتب الكود.</p>
+    <div class="cta">
+      <a class="btn p" href="#" data-app="/register" data-en="Create a free account">أنشئ حساباً مجانياً</a>
+      <a class="btn" href="#pricing" data-en="See pricing">عرض الأسعار</a>
+    </div>
+    <p class="fine" data-en="5 free AI operations every 12 hours. No card needed.">5 عمليات ذكاء اصطناعي مجانية كل 12 ساعة. بدون بطاقة دفع.</p>
+  </div>
+  <div class="shot fade">
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/dashboard.jpg" alt="لوحة تحكم IDEA AI" width="1600" height="1000"></div>
+    <div class="phone"><img src="img/mobile.jpg" alt="IDEA AI على الجوال" width="600" height="1298"></div>
+  </div>
+</div></header>
+
+<section class="band alt" id="tools"><div class="w">
+  <h2 data-en="Six studios, one account">ست أدوات في حساب واحد</h2>
+  <p class="sub" data-en="Start from one prompt box. The assistant suggests the right tool and your work is saved as projects you can come back to.">ابدأ من صندوق طلب واحد. المساعد يرشّح الأداة المناسبة، وكل عملك يُحفظ كمشاريع ترجع لها في أي وقت.</p>
+  <div class="grid" id="toolGrid"></div>
+</div></section>
+
+<section class="band" id="screens"><div class="w">
+  <h2 data-en="See the real product">شاهد المنصة الحقيقية</h2>
+  <p class="sub" data-en="These are screenshots of the actual app, not mock-ups.">هذه لقطات من التطبيق نفسه، وليست تصاميم تخيلية.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img id="screenImg" src="img/website.jpg" alt="" width="1600" height="1000"></div>
+  <p class="cap" id="screenCap"></p>
+</div></section>
+
+<section class="band alt"><div class="w">
+  <h2 data-en="From idea to result in three steps">من الفكرة إلى النتيجة في ثلاث خطوات</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3 data-en="Describe it">اكتب فكرتك</h3><p data-en="In Arabic or English, and attach images, videos, documents or code if you have them.">بالعربية أو الإنجليزية، وأرفق صوراً أو فيديو أو مستندات أو كوداً إن وُجد.</p></div>
+    <div class="step"><b>2</b><h3 data-en="Refine it">عدّل عليها</h3><p data-en="Edit visually or in code, ask the assistant for changes, and preview on mobile, tablet and desktop.">حرّر مرئياً أو بالكود، اطلب تعديلات من المساعد، وعاين على الجوال والتابلت والكمبيوتر.</p></div>
+    <div class="step"><b>3</b><h3 data-en="Export or publish">نزّل أو انشر</h3><p data-en="Download ZIP, PNG, PDF, MP4, DOCX, XLSX or PPTX, push to GitHub, or publish a website to a live link.">نزّل ZIP أو PNG أو PDF أو MP4 أو DOCX أو XLSX أو PPTX، ارفع إلى GitHub، أو انشر موقعك برابط مباشر.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="pricing"><div class="w">
+  <h2 data-en="Simple pricing in US dollars">أسعار واضحة بالدولار الأمريكي</h2>
+  <p class="sub" data-en="Start free. Upgrade when you need more. Cancel anytime.">ابدأ مجاناً، ورقِّ حسابك عندما تحتاج المزيد. الإلغاء في أي وقت.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3 data-en="Free">مجاني</h3>
+      <div class="price"><strong>$0</strong></div>
+      <ul>
+        <li data-en="5 AI operations every 12 hours">5 عمليات ذكاء اصطناعي كل 12 ساعة</li>
+        <li data-en="Access to all six tools">الوصول إلى الأدوات الست</li>
+        <li data-en="Only successful operations count">تُحتسب العمليات الناجحة فقط</li>
+        <li data-en="Video export up to 720p">تصدير فيديو حتى 720p</li>
+      </ul>
+      <a class="btn" href="#" data-app="/register" data-en="Start free">ابدأ مجاناً</a>
+    </div>
+    <div class="plan hot">
+      <h3 data-en="Monthly">شهري</h3>
+      <div class="price"><strong>$10</strong><span data-en="/ month">/ شهرياً</span></div>
+      <ul>
+        <li data-en="Everything in Free">كل ما في الخطة المجانية</li>
+        <li class="pro" data-en="Premium AI usage limits">حدود استخدام بريميوم أعلى</li>
+        <li class="pro" data-en="Publish websites to a live link">نشر المواقع برابط مباشر</li>
+        <li class="pro" data-en="Video export in 1080p, 1440p, 4K">تصدير فيديو بدقة 1080p، 1440p، 4K</li>
+        <li data-en="Renews monthly, cancel anytime">يتجدد شهرياً، والإلغاء في أي وقت</li>
+      </ul>
+      <a class="btn p" href="#" data-app="/pricing" data-en="Subscribe now">اشترك الآن</a>
+    </div>
+    <div class="plan">
+      <span class="tag" data-en="Best value">أفضل قيمة</span>
+      <h3 data-en="Annual">سنوي</h3>
+      <div class="price"><strong>$125</strong><span data-en="/ year">/ سنوياً</span></div>
+      <ul>
+        <li data-en="Everything in Monthly">كل ما في الخطة الشهرية</li>
+        <li class="pro" data-en="One payment for 12 months">دفعة واحدة لمدة 12 شهراً</li>
+        <li data-en="Renews yearly, cancel anytime">يتجدد سنوياً، والإلغاء في أي وقت</li>
+      </ul>
+      <a class="btn" href="#" data-app="/pricing" data-en="Subscribe yearly">اشترك سنوياً</a>
+    </div>
+  </div>
+  <div class="two">
+    <div class="box">
+      <h3 data-en="Secure payments">مدفوعات آمنة</h3>
+      <ul>
+        <li data-en="Payments are processed by Stripe. Card numbers never reach IDEA AI.">تتم المدفوعات عبر Stripe، وأرقام البطاقات لا تصل إلى IDEA AI.</li>
+        <li data-en="Visa and Mastercard. Apple Pay and Google Pay appear where your device and country support them.">فيزا وماستركارد. يظهر Apple Pay و Google Pay حيث يدعمهما جهازك وبلدك.</li>
+        <li data-en="Applicable taxes are shown at checkout. Your bank may apply currency conversion.">تظهر الضرائب المطبقة عند الدفع، وقد يطبق بنكك تحويل العملة.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 data-en="Refunds and cancellation">الاسترداد والإلغاء</h3>
+      <ul>
+        <li data-en="Cancel from the Billing page; premium stays active until the end of the paid period.">ألغِ من صفحة الفوترة، ويبقى بريميوم فعالاً حتى نهاية الفترة المدفوعة.</li>
+        <li data-en="Refund requests within 7 days of a charge are reviewed by the team.">تتم مراجعة طلبات الاسترداد خلال 7 أيام من الدفع.</li>
+        <li data-en="If a payment fails, you stay on the free plan and nothing is charged.">إذا فشل الدفع تبقى على الخطة المجانية ولا يُخصم أي مبلغ.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="faq"><div class="w">
+  <h2 data-en="Frequently asked questions">الأسئلة الشائعة</h2>
+  <div id="faqList"></div>
+</div></section>
+
+<section class="band"><div class="w">
+  <div class="final">
+    <h2 data-en="What will you create today?">ماذا تريد أن تصنع اليوم؟</h2>
+    <p class="sub" data-en="Create a free account and try any tool in minutes.">أنشئ حساباً مجانياً وجرّب أي أداة خلال دقائق.</p>
+    <div class="cta"><a class="btn p" href="#" data-app="/register" data-en="Start free">ابدأ مجاناً</a><a class="btn" href="#" data-app="/login" data-en="Sign in">تسجيل الدخول</a></div>
+  </div>
+</div></section>
+
+<footer><div class="w">
+  <a class="logo" href="#top"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2zM9 20h6v2H9z"/></svg></i><span>IDEA <b>AI</b></span></a>
+  <span data-en="© 2026 IDEA AI. All prices in USD.">© 2026 IDEA AI. جميع الأسعار بالدولار الأمريكي.</span>
+</div></footer>
+
+<dialog id="soon">
+  <h3 data-en="The app is launching soon">التطبيق سيتوفر قريباً</h3>
+  <p data-en="Sign-up opens when the IDEA AI app goes online. This page will link to it directly.">التسجيل يفتح عند إطلاق تطبيق IDEA AI على الإنترنت، وستنقلك هذه الصفحة إليه مباشرة.</p>
+  <button class="btn p" type="button" id="soonOk" data-en="OK">حسناً</button>
+</dialog>
+
+<script>
+{
+  // Set this to the deployed app address (for example https://idea-ai.onrender.com) to make every sign-up button work.
+  const APP_URL = '';
+
+  const ICONS = {
+    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    design: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+    office: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    win: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'
+  };
+  const TOOLS = [
+    ['web','#8b5cf6','منشئ المواقع','Website Builder','مواقع كاملة وصفحات هبوط ومتاجر بـ HTML أو React.','Full websites, landing pages and stores in HTML or React.',['معاينة جوال وتابلت وكمبيوتر','تحرير مرئي وبالكود','ZIP، GitHub، ونشر برابط'],['Mobile, tablet and desktop preview','Visual and code editing','ZIP, GitHub and live publishing']],
+    ['design','#ec4899','استوديو التصميم','Design Studio','صور وشعارات وهوية بصرية وإعلانات ومنشورات وبطاقات عمل.','Images, logos, brand identity, ads, posts and business cards.',['إزالة الخلفية وتحرير الصور','قوالب بمقاسات السوشيال ميديا','تصدير PNG، JPG، SVG، PDF'],['Background removal and photo editing','Social media size presets','Export PNG, JPG, SVG, PDF']],
+    ['video','#f97316','استوديو الفيديو','Video Studio','قص ودمج وتغيير المقاس وانتقالات وموسيقى ومقاطع قصيرة.','Trim, merge, resize, transitions, music and short clips.',['ترجمة تلقائية عربي وإنجليزي','تعليق صوتي بالذكاء الاصطناعي','تيك توك وإنستغرام ويوتيوب شورتس'],['Automatic Arabic and English subtitles','AI voice-over','TikTok, Instagram and YouTube Shorts']],
+    ['office','#10b981','مساعد الأوفيس','Office AI','مستندات Word وجداول Excel بالمعادلات وعروض PowerPoint.','Word documents, Excel sheets with formulas and PowerPoint decks.',['تقارير وسير ذاتية','تلخيص PDF و Word','تحليل Excel برسوم بيانية'],['Reports and CVs','Summarize PDF and Word','Excel analysis with charts']],
+    ['win','#3b82f6','تطبيقات ويندوز','Windows Apps','مشاريع كاملة بـ C# و.NET أو Python أو Electron.','Complete projects in C# .NET, Python or Electron.',['كود مصدري كامل','تصحيح وإصلاح الأخطاء','بناء ملف exe عبر GitHub Actions'],['Full source code','Debug and fix errors','Build the .exe with GitHub Actions']],
+    ['code','#06b6d4','مساحة البرمجة','Code Workspace','HTML و CSS و JS و TS و React و Node و Python و C# و SQL.','HTML, CSS, JS, TS, React, Node, Python, C# and SQL.',['إنشاء وشرح وإصلاح الكود','معاينة حية وطرفية','ملفات ومجلدات وتنزيل'],['Generate, explain and fix code','Live preview and console','Files, folders and download']]
+  ];
+  const SCREENS = [
+    ['website','منشئ المواقع','Website Builder','اكتب وصف موقعك واختر HTML أو React، والمنشئ يجهّز الصفحات والمعاينة.','Describe your site, pick HTML or React, and the builder prepares the pages and preview.'],
+    ['design','التصميم','Design','محرر التصاميم: مقاسات جاهزة، طبقات، نصوص، صور، وتصدير بعدة صيغ.','The design editor: preset sizes, layers, text, images and export in several formats.'],
+    ['video','الفيديو','Video','مكتبة الوسائط والخط الزمني والترجمة والصوت وأدوات الذكاء الاصطناعي.','Media library, timeline, subtitles, audio and AI tools.'],
+    ['office','الأوفيس','Office','قوالب جاهزة لتقارير وسير ذاتية وجداول وعروض، مع التلخيص والتحليل والتحويل.','Templates for reports, CVs, sheets and decks, plus summarizing, analysis and conversion.'],
+    ['code','البرمجة','Code','محرر بألوان الصياغة ومعاينة حية تعمل في إطار معزول وآمن.','A syntax-highlighted editor with a live preview running in a secure, isolated frame.']
+  ];
+  const FAQ = [
+    ['ما الذي تتيحه الخطة المجانية؟','What does the free plan include?','5 عمليات ذكاء اصطناعي ناجحة كل 12 ساعة على كل الأدوات. العمليات الفاشلة أو الملغاة لا تُحتسب، ويعود رصيدك تلقائياً بعد 12 ساعة من بداية الاستخدام.','5 successful AI operations every 12 hours across all tools. Failed or cancelled operations don’t count, and your balance comes back automatically 12 hours after the window starts.'],
+    ['هل الواجهة بالعربية؟','Is the interface in Arabic?','نعم، العربية هي اللغة الافتراضية بتصميم من اليمين لليسار، ويمكنك التبديل إلى الإنجليزية في أي وقت. الأدوات تفهم الطلبات باللغتين.','Yes. Arabic is the default, right-to-left, and you can switch to English anytime. The tools understand requests in both languages.'],
+    ['كيف أدفع؟ وهل بياناتي آمنة؟','How do I pay, and is it secure?','الدفع عبر صفحة Stripe الآمنة ببطاقات فيزا وماستركارد، ومع Apple Pay و Google Pay حيث يتوفران. لا نخزّن أرقام البطاقات ولا رموز الأمان.','Payments go through Stripe’s secure checkout with Visa and Mastercard, plus Apple Pay and Google Pay where available. We never store card numbers or security codes.'],
+    ['هل يمكنني الإلغاء؟','Can I cancel?','نعم، من صفحة الفوترة في أي وقت. يبقى اشتراكك فعالاً حتى نهاية الفترة المدفوعة ولا يتجدد بعدها.','Yes, anytime from the Billing page. Your subscription stays active until the end of the paid period and does not renew.'],
+    ['هل أملك ما أنشئه؟','Do I own what I create?','يمكنك تنزيل كل نتائجك بصيغها الأصلية: كود المواقع والتطبيقات كاملاً، والتصاميم، والفيديو، وملفات الأوفيس.','You can download everything in its original formats: full website and app source code, designs, videos and Office files.'],
+    ['هل أحصل على ملف exe لتطبيق ويندوز؟','Do I get an .exe for Windows apps?','كل مشروع ويندوز يأتي مع سير عمل GitHub Actions يبني ملف exe تلقائياً عند رفعه إلى GitHub، مع أوامر البناء المحلي إن أردت.','Every Windows project includes a GitHub Actions workflow that builds the .exe automatically when you push it to GitHub, plus local build commands if you prefer.']
+  ];
+
+  let lang = 'ar';
+  try { lang = localStorage.getItem('idea.site.lang') || 'ar'; } catch (e) {}
+  let current = 0;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = (ar, en) => (lang === 'en' ? en : ar);
+
+  function renderLists() {
+    document.getElementById('toolGrid').innerHTML = TOOLS.map(([ic, col, tA, tE, dA, dE, pA, pE]) => `
+      <div class="tool"><div class="ic" style="background:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[ic]}</svg></div>
+      <h3>${esc(L(tA, tE))}</h3><p>${esc(L(dA, dE))}</p><ul>${L(pA, pE).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    document.getElementById('tabs').innerHTML = SCREENS.map(([id, a, e], i) => `<button class="tab" role="tab" type="button" aria-selected="${i === current}" data-i="${i}">${esc(L(a, e))}</button>`).join('');
+    document.getElementById('faqList').innerHTML = FAQ.map(([qa, qe, aa, ae]) => `<details><summary>${esc(L(qa, qe))}</summary><p>${esc(L(aa, ae))}</p></details>`).join('');
+    showScreen(current);
+  }
+  function showScreen(i) {
+    current = i;
+    const [id, a, e, ca, ce] = SCREENS[i];
+    const img = document.getElementById('screenImg');
+    img.src = `img/${id}.jpg`; img.alt = L(a, e);
+    document.getElementById('screenCap').textContent = L(ca, ce);
+    document.querySelectorAll('.tab').forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-en]').forEach((el) => {
+      if (el.dataset.ar === undefined) el.dataset.ar = el.innerHTML;
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.ar;
+    });
+    document.getElementById('lang').textContent = lang === 'ar' ? 'English' : 'العربية';
+    renderLists();
+  }
+
+  document.getElementById('lang').addEventListener('click', () => {
+    lang = lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem('idea.site.lang', lang); } catch (e) {}
+    applyLang();
+  });
+  document.getElementById('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.tab'); if (b) showScreen(Number(b.dataset.i));
+  });
+  document.getElementById('tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const fwd = (e.key === 'ArrowLeft') === (lang === 'ar');
+    showScreen((current + (fwd ? 1 : -1) + SCREENS.length) % SCREENS.length);
+    document.querySelectorAll('.tab')[current].focus();
+  });
+
+  const dlg = document.getElementById('soon');
+  document.querySelectorAll('[data-app]').forEach((a) => {
+    if (APP_URL) a.href = APP_URL.replace(/\/$/, '') + a.dataset.app;
+    else a.addEventListener('click', (e) => { e.preventDefault(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); });
+  });
+  document.getElementById('soonOk').addEventListener('click', () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')));
+
+  applyLang();
+}
+</script>
+</body>
+</html>
